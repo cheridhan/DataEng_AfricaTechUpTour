@@ -1,4 +1,6 @@
 dags/__pycache__
+dags/pipeline_.py
 data/
 README_.md
+README__.md
 logs/

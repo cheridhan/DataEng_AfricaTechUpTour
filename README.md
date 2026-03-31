@@ -171,26 +171,41 @@ etl_airflow/
 
 ## Quick start
 
+### 1 — Download the source data
+
+The raw bronze files are hosted on Google Drive. A download script is included:
+
 ```bash
-# 1 - set file ownership for mounted volumes
-echo "AIRFLOW_UID=$(id -u)" > .env
-
-# 2 - initialise the metadata DB and create the admin user
-docker compose up airflow-init
-
-# 3 - start webserver + scheduler
-docker compose up -d
-
-# 4 - open the UI, unpause and trigger the DAG
-open http://localhost:8080   # admin / admin
+bash download_data.sh
 ```
 
-Place your bronze source files at:
+This installs `gdown` if needed and downloads the full folder directly into `data/bronze/`. You should end up with:
 
 ```
 data/bronze/library.db
 data/bronze/books.csv
 data/bronze/ratings.csv
+```
+
+### 2 — Start Airflow
+
+```bash
+# Set file ownership for mounted volumes
+echo "AIRFLOW_UID=$(id -u)" > .env
+
+# Initialise the metadata DB and create the admin user (run once)
+docker compose up airflow-init
+
+# Start webserver + scheduler
+docker compose up -d
+```
+
+### 3 — Trigger the pipeline
+
+Open the Airflow UI at http://localhost:8080 (admin / admin), unpause the `library_etl` DAG and trigger a run. Alternatively, trigger it from the CLI:
+
+```bash
+docker compose exec airflow-scheduler airflow dags trigger library_etl
 ```
 
 The scrape task will create `data/bronze/books_to_scrape.json` automatically. The final output appears at `data/silver/library_cleaned.csv` once the pipeline completes.
